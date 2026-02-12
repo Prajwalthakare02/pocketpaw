@@ -10,6 +10,7 @@ Changes:
 
 import argparse
 import asyncio
+import importlib.metadata
 import importlib.util
 import logging
 import sys
@@ -296,6 +297,21 @@ def _check_extras_installed(args: argparse.Namespace) -> None:
     sys.exit(1)
 
 
+
+def get_version() -> str:
+    """Return the installed PocketPaw version.
+
+    Uses importlib.metadata (reads from pyproject.toml / installed package).
+    Falls back to __version__ in __init__.py when running from source.
+    """
+    try:
+        return importlib.metadata.version("pocketpaw")
+    except importlib.metadata.PackageNotFoundError:
+        from pocketclaw import __version__
+
+        return __version__
+
+
 def main() -> None:
     """Main entry point."""
     parser = argparse.ArgumentParser(
@@ -351,7 +367,9 @@ Examples:
     parser.add_argument(
         "--port", "-p", type=int, default=8888, help="Port for web server (default: 8888)"
     )
-    parser.add_argument("--version", "-v", action="version", version="%(prog)s 0.2.0")
+    parser.add_argument(
+        "--version", "-v", action="version", version=f"pocketpaw v{get_version()}"
+    )
 
     args = parser.parse_args()
 
